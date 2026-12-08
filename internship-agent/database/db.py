@@ -18,7 +18,9 @@ async def get_db_connection():
     global _pool, _all_connections
     if _pool is None:
         _pool = asyncio.Queue()
-        for _ in range(POOL_SIZE):
+        # SQLite gives each :memory: connection a separate database.
+        pool_size = 1 if DB_PATH == ":memory:" else POOL_SIZE
+        for _ in range(pool_size):
             conn = await aiosqlite.connect(DB_PATH)
             # Optimization: support concurrent readers and writers
             await conn.execute("PRAGMA journal_mode=WAL;")
